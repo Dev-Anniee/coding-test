@@ -1,50 +1,51 @@
 import java.util.*;
 
+// The main method must be in a class named "Main".
 class Main {
-    static int n;
-    static int[][] arr;
-    static int[][] memo;
-    static int[] dr = {-1, 1, 0, 0};
-    static int[] dc = {0, 0, -1, 1};
-
     public static void main(String[] args) {
+        int answer = 0;
         Scanner sc = new Scanner(System.in);
-        n = sc.nextInt();
-        arr = new int[n][n];
-        memo = new int[n][n]; 
+        int n = sc.nextInt();
+        int[][] arr = new int[n][n];
+        int[][] cells = new int[n * n][3]; // {대나무양, r, c}
 
+        int idx = 0;
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
-                arr[i][j] = sc.nextInt();
+                int val = sc.nextInt();
+                arr[i][j] = val;
+                cells[idx][0] = val;
+                cells[idx][1] = i;
+                cells[idx][2] = j;
+                idx++;
             }
         }
 
-        int answer = 0;
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                answer = Math.max(answer, dfs(i, j));
+        Arrays.sort(cells, (a, b) -> Integer.compare(b[0], a[0]));
+
+        int[][] memo = new int[n][n];
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+
+        for (int i = 0; i < cells.length; i++) {
+            int val = cells[i][0];
+            int r = cells[i][1];
+            int c = cells[i][2];
+
+            int best = 1;
+            for (int d = 0; d < 4; d++) {
+                int nr = r + dr[d];
+                int nc = c + dc[d];
+
+                if (0 <= nr && nr < n && 0 <= nc && nc < n && arr[nr][nc] > val) {
+                    best = Math.max(best, 1 + memo[nr][nc]);
+                }
             }
+
+            memo[r][c] = best;
+            answer = Math.max(answer, best);
         }
 
         System.out.println(answer);
-    }
-
-    static int dfs(int r, int c) {
-        if (memo[r][c] != 0) {
-            return memo[r][c];
-        }
-
-        int best = 1; 
-        for (int d = 0; d < 4; d++) {
-            int nr = r + dr[d];
-            int nc = c + dc[d];
-
-            if (0 <= nr && nr < n && 0 <= nc && nc < n && arr[nr][nc] > arr[r][c]) {
-                best = Math.max(best, 1 + dfs(nr, nc));
-            }
-        }
-
-        memo[r][c] = best;
-        return best;
     }
 }
