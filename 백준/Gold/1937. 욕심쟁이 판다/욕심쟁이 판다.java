@@ -1,49 +1,53 @@
+
 import java.util.*;
 
-// The main method must be in a class named "Main".
 class Main {
     public static void main(String[] args) {
-        int answer = 0;
         Scanner sc = new Scanner(System.in);
         int n = sc.nextInt();
-        int[][] arr = new int[n][n];
-        int[][] cells = new int[n * n][3]; // {대나무양, r, c}
 
-        int idx = 0;
+        int[][] map = new int[n][n];
+        int[][] dp = new int[n][n];
+
+        PriorityQueue<int[]> q = new PriorityQueue<>(
+            (a,b) -> Integer.compare(b[2],a[2])
+        );
+
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
-                int val = sc.nextInt();
-                arr[i][j] = val;
-                cells[idx][0] = val;
-                cells[idx][1] = i;
-                cells[idx][2] = j;
-                idx++;
+                map[i][j] = sc.nextInt();
+                dp[i][j] = 1;
+                q.offer(new int[]{i,j,map[i][j]});
             }
         }
 
-        Arrays.sort(cells, (a, b) -> Integer.compare(b[0], a[0]));
+        int[] dx = {-1,1,0,0};
+        int[] dy = {0,0,-1,1};
 
-        int[][] memo = new int[n][n];
-        int[] dr = {-1, 1, 0, 0};
-        int[] dc = {0, 0, -1, 1};
+        while (!q.isEmpty()) {
+            int[] cur = q.poll();
+            int x = cur[0];
+            int y = cur[1];
 
-        for (int i = 0; i < cells.length; i++) {
-            int val = cells[i][0];
-            int r = cells[i][1];
-            int c = cells[i][2];
+            for (int i = 0; i < 4; i++) {
+                int nx = x + dx[i];
+                int ny = y + dy[i];
 
-            int best = 1;
-            for (int d = 0; d < 4; d++) {
-                int nr = r + dr[d];
-                int nc = c + dc[d];
+                if (nx < 0 || nx >= n || ny < 0 || ny >= n)
+                    continue;
 
-                if (0 <= nr && nr < n && 0 <= nc && nc < n && arr[nr][nc] > val) {
-                    best = Math.max(best, 1 + memo[nr][nc]);
-                }
+                if (map[nx][ny] > map[x][y])
+                    dp[x][y] = Math.max(dp[x][y], dp[nx][ny] + 1);
             }
+        }
 
-            memo[r][c] = best;
-            answer = Math.max(answer, best);
+        int answer = 0;
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (answer < dp[i][j])
+                    answer = dp[i][j];
+            }
         }
 
         System.out.println(answer);
