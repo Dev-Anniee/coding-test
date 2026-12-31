@@ -10,13 +10,13 @@ class Main {
             arr[i] = i + 1;
         }
 
-        int len = n;
-        while (len > 1) {
+        while (arr.length > 1) {
+            int[] next = new int[arr.length / 2];
             int idx = 0;
-            for (int i = 1; i < len; i += 2) {
-                arr[idx++] = arr[i];
+            for (int i = 1; i < arr.length; i += 2) {
+                next[idx++] = arr[i];
             }
-            len = idx;
+            arr = next;
         }
 
         System.out.println(arr[0]);
